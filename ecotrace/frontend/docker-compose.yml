@@ -1,0 +1,16 @@
+services:
+  frontend:
+    build: .
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./index.html:/app/index.html
+    environment:
+      # Vite proxy target — host.docker.internal reaches the host machine from inside the container
+      - VITE_API_TARGET=http://host.docker.internal:8001
+    extra_hosts:
+      # Required on Linux to resolve host.docker.internal → host gateway IP
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

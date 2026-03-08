@@ -1,0 +1,23 @@
+services:
+  backend:
+    build: .
+    ports:
+      - "8001:8001"
+    volumes:
+      - .:/app                          # Hot-reload: code changes reflect instantly
+      - /app/venv                       # Keep container's venv intact
+      - ${SSH_AUTH_SOCK}:/ssh-agent     # Forward host ssh-agent into container
+    environment:
+      - DATABASE_URL=sqlite:///./ecotrace.db
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+      - SSH_AUTH_SOCK=/ssh-agent        # Tell Paramiko where to find the agent
+      # Optional API keys:
+      # - OPENAI_API_KEY=sk-...
+      # - ANTHROPIC_API_KEY=sk-ant-...
+    command: uvicorn main:app --host 0.0.0.0 --port 8001 --reload
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
